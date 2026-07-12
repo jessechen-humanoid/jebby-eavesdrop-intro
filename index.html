@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>傑比偷聽 — 會議記錄自己長出來</title>
+<!--
+  傑比偷聽 介紹頁（給非工程師同事）
+  - 單一自包含檔案：所有 CSS、JS、插畫（inline SVG）都在這支 HTML 裡，無任何外部相依。
+  - 內容真相來源：HANDOFF.md 第一節與 openspec/changes/add-jebby-explainer-page/ 的 spec。
+    日後操作流程或原理若有變更，請以該 spec / HANDOFF.md 為準同步本頁。
+  - 本頁不含任何真實 token、API key、user ID、內部 IP 或 workspace 機密。
+  - 部署方式見頁尾與同目錄 DEPLOY.md：只複製本檔到「乾淨 repo」再開 GitHub Pages，
+    切勿對含 .env 的專案資料夾做 git 操作。
+-->
+<style>
+  :root{
+    --cream:#FFF7EC;
+    --cream-2:#FFEFDD;
+    --ink:#2C2A3A;
+    --ink-soft:#5B586E;
+    --coral:#FF5A6E;
+    --coral-deep:#E63E54;
+    --teal:#22C7B8;
+    --teal-deep:#0FA093;
+    --blue:#4C8DF6;
+    --sun:#FFC24B;
+    --violet:#8B6CF0;
+    --card:#FFFFFF;
+    --line:#F0E4D3;
+    --shadow:0 14px 34px rgba(44,42,58,.10);
+    --shadow-sm:0 6px 16px rgba(44,42,58,.08);
+    --radius:22px;
+    --font: "PingFang TC","Noto Sans TC","Heiti TC",-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft JhengHei",sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --cream:#1C1B26;
+      --cream-2:#242332;
+      --ink:#F3EEF6;
+      --ink-soft:#B7B2C7;
+      --card:#282734;
+      --line:#39374a;
+      --shadow:0 14px 34px rgba(0,0,0,.36);
+      --shadow-sm:0 6px 16px rgba(0,0,0,.3);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:var(--font);
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 520px at 82% -8%, rgba(255,194,75,.22), transparent 60%),
+      radial-gradient(900px 480px at -6% 8%, rgba(34,199,184,.20), transparent 55%),
+      var(--cream);
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:0 22px}
+  section{padding:60px 0}
+  h1,h2,h3{line-height:1.3;margin:0}
+  a{color:var(--coral-deep)}
+
+  /* ---------- pills / tags ---------- */
+  .kicker{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:14px;font-weight:800;letter-spacing:.04em;
+    color:var(--teal-deep);
+    background:rgba(34,199,184,.14);
+    padding:7px 14px;border-radius:999px;
+  }
+  .live{
+    display:inline-flex;align-items:center;gap:8px;
+    background:rgba(255,90,110,.14);color:var(--coral-deep);
+    font-weight:800;padding:7px 15px;border-radius:999px;font-size:15px;
+  }
+  .dot{width:11px;height:11px;border-radius:50%;background:var(--coral);
+    box-shadow:0 0 0 0 rgba(255,90,110,.6);animation:pulse 1.6s infinite}
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(255,90,110,.55)}
+    70%{box-shadow:0 0 0 12px rgba(255,90,110,0)}
+    100%{box-shadow:0 0 0 0 rgba(255,90,110,0)}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .dot{animation:none}
+  }
+
+  /* ---------- hero ---------- */
+  .hero{padding:64px 0 34px}
+  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center}
+  .hero h1{
+    font-size:clamp(38px,7vw,66px);font-weight:900;letter-spacing:-.01em;
+    margin:16px 0 8px;
+  }
+  .hero h1 .hl{
+    background:linear-gradient(120deg,var(--coral),var(--sun));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .lede{font-size:clamp(17px,2.4vw,21px);color:var(--ink-soft);max-width:34ch;font-weight:600}
+  .hero-cta{margin-top:22px;display:flex;gap:12px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;
+    font-weight:800;font-size:16px;text-decoration:none;cursor:pointer;
+    padding:13px 22px;border-radius:14px;border:0;
+  }
+  .btn-primary{background:var(--coral);color:#fff;box-shadow:var(--shadow-sm)}
+  .btn-ghost{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+  .hero-art{display:flex;justify-content:center}
+  .hero-art svg{width:100%;max-width:320px;height:auto;filter:drop-shadow(var(--shadow))}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+  .floaty{animation:float 4s ease-in-out infinite}
+  @media (prefers-reduced-motion: reduce){.floaty{animation:none}}
+
+  /* ---------- generic card ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow-sm);padding:26px}
+  .section-head{margin-bottom:26px}
+  .section-head h2{font-size:clamp(26px,4.4vw,38px);font-weight:900}
+  .section-head p{color:var(--ink-soft);font-size:17px;margin:10px 0 0;font-weight:500}
+
+  /* ---------- why ---------- */
+  .why{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .why .card{display:flex;gap:16px;align-items:flex-start}
+  .why .emoji{font-size:30px;line-height:1;flex:none}
+  .why h3{font-size:19px;margin-bottom:4px}
+  .why p{margin:0;color:var(--ink-soft);font-size:15.5px}
+  .why-punch{
+    grid-column:1 / -1;text-align:center;
+    background:linear-gradient(120deg,rgba(255,90,110,.12),rgba(255,194,75,.14));
+    border:1px dashed rgba(255,90,110,.4);
+  }
+  .why-punch strong{color:var(--coral-deep)}
+
+  /* ---------- steps ---------- */
+  .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+  .step{position:relative;background:var(--card);border:1px solid var(--line);
+    border-radius:18px;box-shadow:var(--shadow-sm);padding:20px 16px;text-align:center}
+  .step .num{
+    position:absolute;top:-14px;left:50%;transform:translateX(-50%);
+    width:30px;height:30px;border-radius:50%;
+    background:var(--coral);color:#fff;font-weight:900;font-size:15px;
+    display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm)}
+  .step svg{width:60px;height:60px;margin:12px auto 8px;display:block}
+  .step h3{font-size:15px;margin-bottom:6px}
+  .step p{margin:0;font-size:13px;color:var(--ink-soft);line-height:1.6}
+  .step .cmd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    background:var(--cream-2);border-radius:8px;padding:2px 6px;font-size:12px;color:var(--coral-deep)}
+  .arrow-row{display:none}
+
+  /* ---------- principle flow ---------- */
+  .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:stretch}
+  .fnode{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    box-shadow:var(--shadow-sm);padding:22px 16px;text-align:center;position:relative}
+  .fnode svg{width:56px;height:56px;margin:0 auto 10px;display:block}
+  .fnode h3{font-size:16px;margin-bottom:6px}
+  .fnode p{margin:0;font-size:13.5px;color:var(--ink-soft)}
+  .fnode .tag{display:inline-block;margin-top:9px;font-size:11.5px;font-weight:800;
+    padding:3px 9px;border-radius:999px}
+  .tag-you{background:rgba(76,141,246,.15);color:var(--blue)}
+  .tag-mac{background:rgba(139,108,240,.15);color:var(--violet)}
+  .tag-brain{background:rgba(34,199,184,.16);color:var(--teal-deep)}
+  .tag-back{background:rgba(255,90,110,.14);color:var(--coral-deep)}
+  .fconn{display:flex;align-items:center;justify-content:center;color:var(--ink-soft);
+    font-size:24px;font-weight:900}
+
+  /* ---------- deep dive ---------- */
+  details.deep{margin-top:24px;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden}
+  details.deep>summary{
+    list-style:none;cursor:pointer;padding:20px 24px;font-weight:800;font-size:17px;
+    display:flex;align-items:center;gap:12px;
+  }
+  details.deep>summary::-webkit-details-marker{display:none}
+  details.deep>summary .chev{margin-left:auto;transition:transform .2s;font-size:15px;color:var(--ink-soft)}
+  details.deep[open]>summary .chev{transform:rotate(90deg)}
+  details.deep>summary .badge{background:rgba(139,108,240,.15);color:var(--violet);
+    font-size:12px;padding:4px 10px;border-radius:999px}
+  .deep-body{padding:4px 24px 26px;border-top:1px solid var(--line)}
+  .roles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}
+  .role{background:var(--cream-2);border-radius:16px;padding:18px}
+  .role h4{margin:0 0 6px;font-size:16px;display:flex;align-items:center;gap:8px}
+  .role p{margin:0;font-size:14px;color:var(--ink-soft)}
+  .role .who{font-size:12px;font-weight:800;color:var(--teal-deep)}
+  .tech-list{display:grid;gap:12px;margin-top:6px}
+  .tech{display:flex;gap:13px;align-items:flex-start;background:var(--cream-2);
+    border-radius:14px;padding:15px 17px}
+  .tech .ic{font-size:22px;flex:none;line-height:1.2}
+  .tech b{display:block;margin-bottom:2px;font-size:15px}
+  .tech span{font-size:14px;color:var(--ink-soft)}
+
+  /* ---------- footer / safety ---------- */
+  .safety{background:linear-gradient(120deg,rgba(34,199,184,.12),rgba(76,141,246,.12));
+    border:1px solid var(--line);border-radius:var(--radius);padding:30px;text-align:center}
+  .safety h2{font-size:24px;font-weight:900;margin-bottom:10px}
+  .safety p{margin:6px auto 0;max-width:56ch;color:var(--ink-soft);font-size:16px}
+  .safety .locks{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+  .safety .lock{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px}
+  footer{padding:40px 0 60px;text-align:center;color:var(--ink-soft);font-size:14px}
+  footer code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    background:var(--cream-2);padding:2px 7px;border-radius:7px;font-size:13px}
+  .deploy-note{max-width:60ch;margin:14px auto 0;font-size:13.5px;line-height:1.7}
+  .deploy-note b{color:var(--coral-deep)}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:860px){
+    .hero-grid{grid-template-columns:1fr;text-align:center}
+    .lede{max-width:none;margin-inline:auto}
+    .hero-cta{justify-content:center}
+    .hero-art{order:-1}
+    .why{grid-template-columns:1fr}
+    .steps{grid-template-columns:1fr 1fr}
+    .flow{grid-template-columns:1fr}
+    .fconn{transform:rotate(90deg);height:26px}
+    .roles{grid-template-columns:1fr}
+  }
+  @media (max-width:460px){
+    .steps{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ HERO ============ -->
+<header class="hero wrap">
+  <div class="hero-grid">
+    <div>
+      <span class="kicker">🎧 只要有人 · 內部工具</span>
+      <h1>傑比偷聽<br><span class="hl">會議記錄自己長出來</span></h1>
+      <p class="lede">在 Slack 打一句話，傑比就默默把整場會議錄下來、轉成逐字稿、整理成會議記錄，送回同一個 thread。你只要專心開會。</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#how">▶ 看怎麼用</a>
+        <a class="btn btn-ghost" href="#why">為什麼要有它</a>
+      </div>
+      <p style="margin-top:20px"><span class="live"><span class="dot"></span> 傑比偷聽中…</span></p>
+    </div>
+    <div class="hero-art">
+      <!-- jebby 吉祥物：一隻抱著大耳朵、戴著錄音紅點的小傢伙 -->
+      <svg class="floaty" viewBox="0 0 260 260" role="img" aria-label="傑比吉祥物，一隻豎起大耳朵在偷聽的角色">
+        <defs>
+          <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#8B6CF0"/><stop offset="1" stop-color="#4C8DF6"/>
+          </linearGradient>
+          <linearGradient id="ear" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#FFC24B"/><stop offset="1" stop-color="#FF9A3E"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="130" cy="232" rx="72" ry="14" fill="rgba(44,42,58,.10)"/>
+        <!-- big listening ear -->
+        <g transform="rotate(-12 70 90)">
+          <path d="M40 96c0-40 28-64 60-64 20 0 30 12 30 26 0 20-22 24-22 44 0 12 8 16 8 28 0 18-16 30-38 30-26 0-38-26-38-64z" fill="url(#ear)"/>
+          <path d="M70 66c14-6 26 2 26 18 0 14-14 16-14 30" fill="none" stroke="#E0771F" stroke-width="6" stroke-linecap="round"/>
+        </g>
+        <!-- body -->
+        <g>
+          <path d="M96 118c0-30 22-52 50-52s50 22 50 52v22c0 34-22 56-50 56s-50-22-50-56z" fill="url(#body)"/>
+          <!-- eyes -->
+          <circle cx="132" cy="134" r="9" fill="#fff"/><circle cx="164" cy="134" r="9" fill="#fff"/>
+          <circle cx="134" cy="136" r="4.5" fill="#2C2A3A"/><circle cx="166" cy="136" r="4.5" fill="#2C2A3A"/>
+          <!-- little smile -->
+          <path d="M138 158c6 8 20 8 26 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+          <!-- cheeks -->
+          <circle cx="120" cy="150" r="7" fill="rgba(255,90,110,.5)"/>
+          <circle cx="178" cy="150" r="7" fill="rgba(255,90,110,.5)"/>
+        </g>
+        <!-- recording red dot -->
+        <g>
+          <circle cx="196" cy="98" r="20" fill="#fff" opacity=".9"/>
+          <circle cx="196" cy="98" r="12" fill="#FF5A6E"/>
+          <circle cx="196" cy="98" r="12" fill="none" stroke="#FF5A6E" stroke-width="3" opacity=".5">
+            <animate attributeName="r" values="12;22;12" dur="1.8s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values=".5;0;.5" dur="1.8s" repeatCount="indefinite"/>
+          </circle>
+        </g>
+        <!-- sound waves -->
+        <g stroke="#22C7B8" stroke-width="4" stroke-linecap="round" fill="none" opacity=".8">
+          <path d="M214 150c8 6 8 22 0 28"/>
+          <path d="M226 142c14 12 14 42 0 54"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<!-- ============ WHY ============ -->
+<section id="why" class="wrap">
+  <div class="section-head">
+    <span class="kicker">🤔 為什麼要有它</span>
+    <h2>開會大家都在，記錄沒人想做</h2>
+    <p>會議是廣告創意團隊最大量的 context 來源——但抄筆記的人分心、沒抄的人事後靠回憶，重點常常就漏了。</p>
+  </div>
+  <div class="why">
+    <div class="card"><span class="emoji">😵</span><div><h3>一心二用</h3><p>邊開會邊打字，兩件事都做不好，還是會漏。</p></div></div>
+    <div class="card"><span class="emoji">🧩</span><div><h3>記憶會騙人</h3><p>會後才整理，「當時到底拍板了什麼」各說各話。</p></div></div>
+    <div class="card"><span class="emoji">⏳</span><div><h3>整理很花時間</h3><p>一場會後手動聽打、分段、抓重點，動輒一兩小時。</p></div></div>
+    <div class="card"><span class="emoji">📍</span><div><h3>記錄四散</h3><p>筆記在各自電腦裡，找不到、對不起來。</p></div></div>
+    <div class="card why-punch"><div><h3 style="margin-bottom:6px">傑比偷聽的答案</h3><p style="font-size:16px">在專案頻道打一句 <strong>「@jebby 傑比偷聽」</strong>，剩下的錄音、逐字稿、整理、歸檔，全部自動完成，記錄直接回到專案 thread。</p></div></div>
+  </div>
+</section>
+
+<!-- ============ HOW TO USE ============ -->
+<section id="how" class="wrap">
+  <div class="section-head">
+    <span class="kicker">🚀 怎麼用</span>
+    <h2>五步驟，開完會就有記錄</h2>
+    <p>你實際要做的只有兩件事：開場打一句話、散會按一下停止。中間傑比自己來。</p>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <span class="num">1</span>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="14" width="48" height="34" rx="8" fill="#4C8DF6"/><rect x="14" y="21" width="36" height="4" rx="2" fill="#fff" opacity=".7"/><rect x="14" y="30" width="28" height="4" rx="2" fill="#fff" opacity=".7"/><path d="M20 48l-4 8 12-8z" fill="#4C8DF6"/></svg>
+      <h3>在頻道召喚</h3>
+      <p>到專案 Slack 頻道打<br><span class="cmd">@jebby 傑比偷聽</span></p>
+    </div>
+    <div class="step">
+      <span class="num">2</span>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="10" width="40" height="30" rx="5" fill="#8B6CF0"/><rect x="18" y="16" width="28" height="18" rx="3" fill="#fff" opacity=".85"/><rect x="24" y="44" width="16" height="6" rx="2" fill="#8B6CF0"/><rect x="18" y="50" width="28" height="5" rx="2.5" fill="#8B6CF0"/><circle cx="41" cy="14" r="3" fill="#FF5A6E"/></svg>
+      <h3>你的 Mac 開錄</h3>
+      <p>自己電腦自動跳出懸浮面板 <b>Jebby's Ear</b>，開始錄音。</p>
+    </div>
+    <div class="step">
+      <span class="num">3</span>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="12" width="48" height="30" rx="8" fill="#22C7B8"/><circle cx="20" cy="27" r="5" fill="#FF5A6E"/><rect x="30" y="24" width="20" height="6" rx="3" fill="#fff" opacity=".85"/><path d="M18 42l-3 8 11-8z" fill="#22C7B8"/></svg>
+      <h3>傑比在 thread 回話</h3>
+      <p>回一則 <b>🔴 傑比偷聽中</b>，並問「這場與會者有誰？」</p>
+    </div>
+    <div class="step">
+      <span class="num">4</span>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="#FF5A6E"/><rect x="25" y="25" width="14" height="14" rx="3" fill="#fff"/><path d="M32 12v-2M32 54v-2M52 32h2M10 32h2" stroke="#FF5A6E" stroke-width="3" stroke-linecap="round"/></svg>
+      <h3>散會按停止</h3>
+      <p>面板按一下停止，音檔<b>自動上傳</b>回同一個 thread。</p>
+    </div>
+    <div class="step">
+      <span class="num">5</span>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="8" width="36" height="48" rx="6" fill="#FFC24B"/><rect x="20" y="18" width="24" height="4" rx="2" fill="#fff"/><rect x="20" y="27" width="24" height="4" rx="2" fill="#fff"/><rect x="20" y="36" width="16" height="4" rx="2" fill="#fff"/><path d="M40 46l5 5 9-11" fill="none" stroke="#22C7B8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h3>記錄送回來</h3>
+      <p><b>逐字稿＋整理稿</b>回到同一個 thread，開完會就有。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRINCIPLE FLOW ============ -->
+<section id="how-it-works" class="wrap">
+  <div class="section-head">
+    <span class="kicker">⚙️ 原理流程</span>
+    <h2>它到底怎麼變出記錄的？</h2>
+    <p>一句話版：你的聲音 → 你的 Mac 錄下來 → 公司的 Mac mini 上 AI 轉字＋整理 → 記錄送回 Slack。</p>
+  </div>
+
+  <div class="flow">
+    <div class="fnode">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="22" r="12" fill="#4C8DF6"/><path d="M12 54c0-12 9-18 20-18s20 6 20 18z" fill="#4C8DF6"/></svg>
+      <h3>你在開會</h3>
+      <p>大家正常講話討論。</p>
+      <span class="tag tag-you">你</span>
+    </div>
+    <div class="fconn">→</div>
+    <div class="fnode">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="14" width="44" height="30" rx="5" fill="#8B6CF0"/><rect x="16" y="20" width="32" height="18" rx="3" fill="#fff" opacity=".85"/><rect x="22" y="48" width="20" height="5" rx="2.5" fill="#8B6CF0"/><circle cx="47" cy="19" r="3" fill="#FF5A6E"/></svg>
+      <h3>你的 Mac 錄音</h3>
+      <p>錄音只留在你自己的電腦，錄完才上傳。</p>
+      <span class="tag tag-mac">你的 Mac</span>
+    </div>
+    <div class="fconn">→</div>
+    <div class="fnode">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="12" width="40" height="40" rx="9" fill="#22C7B8"/><circle cx="26" cy="28" r="4" fill="#fff"/><circle cx="38" cy="28" r="4" fill="#fff"/><path d="M24 40c4 5 12 5 16 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+      <h3>Mac mini 的 AI</h3>
+      <p>把錄音轉成逐字稿，再整理成會議記錄。</p>
+      <span class="tag tag-brain">大腦</span>
+    </div>
+    <div class="fconn">→</div>
+    <div class="fnode">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="16" width="44" height="28" rx="7" fill="#FF5A6E"/><path d="M14 20l18 13 18-13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h3>送回 Slack</h3>
+      <p>逐字稿＋整理稿回到原本那個 thread。</p>
+      <span class="tag tag-back">回到 thread</span>
+    </div>
+  </div>
+
+  <!-- deep dive, collapsed by default -->
+  <details class="deep">
+    <summary>🔍 想看更深一點（技術細節）<span class="badge">給好奇的人</span><span class="chev">▶</span></summary>
+    <div class="deep-body">
+      <p style="color:var(--ink-soft)">傑比偷聽其實是三個角色接力完成的。平常你不用管它們，但如果你好奇「AI 怎麼不會亂編」「為什麼記錄那麼完整」，答案在這裡。</p>
+
+      <div class="roles">
+        <div class="role">
+          <h4>🎙️ Jebby's Ear</h4>
+          <span class="who">裝在每位記錄員的 Mac</span>
+          <p>負責錄音的懸浮面板 App。被召喚時開錄、按停止時把音檔上傳回 thread。錄音全程只留在你自己電腦。</p>
+        </div>
+        <div class="role">
+          <h4>🧠 Pipeline</h4>
+          <span class="who">跑在公司 Mac mini</span>
+          <p>拿到音檔後負責「轉字」與「整理」：先轉逐字稿，再整理成有重點、有共識、有 Next Step 的會議記錄。</p>
+        </div>
+        <div class="role">
+          <h4>🤖 傑比（hermes）</h4>
+          <span class="who">Mac mini 上的 jebby agent</span>
+          <p>Slack 這端的傳令兵：聽到「傑比偷聽」就通知你的 Mac 開錄、收到錄音就叫 pipeline 開工。</p>
+        </div>
+      </div>
+
+      <div class="tech-list">
+        <div class="tech"><span class="ic">✍️</span><div><b>轉逐字稿：不會亂編</b><span>用 Groq 做語音轉文字，並把「我方 / 對方」分成不同聲道標出來。靜音片段容易讓 AI 幻覺出不存在的字幕，系統會用實際音量把這些幻覺過濾掉。</span></div></div>
+        <div class="tech"><span class="ic">📋</span><div><b>整理成記錄：七條規則</b><span>整理稿依固定七規則產出，格式一致、重點清楚。共識與 Next Step 只收「會議中明確拍板」的事；不確定的會放進「⚠️ 待確認」而不是自己猜。</span></div></div>
+        <div class="tech"><span class="ic">🔒</span><div><b>一句不漏防護</b><span>逐字稿「一句不漏」是最高原則。若整理稿缺了重點整理、或內容短得不合理，系統會判定失敗並重跑，不會給你半成品。</span></div></div>
+        <div class="tech"><span class="ic">🚨</span><div><b>出錯會講出來</b><span>轉錄、整理、交付任何一關卡住，傑比都會在 thread 指名是哪一關出錯，絕不安靜地失敗讓你以為在跑。</span></div></div>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ============ SAFETY / FOOTER ============ -->
+<section class="wrap">
+  <div class="safety">
+    <h2>🛡️ 你的會議，安全放心</h2>
+    <p>傑比偷聽以公司單一 jebby 身分運作，錄音只暫存在你自己的電腦，處理完才走內部流程。所有金鑰與機密都鎖在後台，不會出現在任何公開頁面。</p>
+    <div class="locks">
+      <span class="lock">🔐 機密不外流</span>
+      <span class="lock">💻 錄音只在自己機器暫存</span>
+      <span class="lock">🙈 出錯會顯性回報，不靜默</span>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap">
+  <p><b>傑比偷聽</b> · 只要有人社群顧問內部工具</p>
+  <p class="deploy-note">
+    這頁怎麼上線：把 <code>docs/index.html</code> <b>複製</b>到一個乾淨的 repo（或既有安全 repo 的 <code>docs/</code>）再開 GitHub Pages。
+    <b>切勿</b>對含 <code>.env</code> 與錄音的專案資料夾做 <code>git init</code> 或 push——那會外洩機密。詳見同目錄 <code>DEPLOY.md</code>。
+  </p>
+</footer>
+
+</body>
+</html>
